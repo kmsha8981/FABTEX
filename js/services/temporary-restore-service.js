@@ -1,6 +1,6 @@
 import { CONFIG } from "../config.js";
 import { STORE } from "../core/constants.js";
-import { decodeBytes, derivePasswordKey, unwrapRawKey, importAesKey, decryptBytes, bytesToText } from "./crypto-service.js";
+import { decodeBytes, encodeBytes, derivePasswordKey, unwrapRawKey, importAesKey, decryptBytes, bytesToText } from "./crypto-service.js";
 
 const DB_NAME = "fabtex_restore_test_v1";
 const NAMES = Object.values(STORE);
@@ -9,13 +9,13 @@ async function readPayload(file, credential, credentialType) {
   const archive = JSON.parse(await file.text());
   if (archive.format !== "FABTEX-VAULT-BACKUP" || archive.version !== 1 || !archive.security || !archive.encryptedPayload)
     throw new Error("Unsupported FABTEX backup file.");
-  if (archive.security.iterations !== CONFIG.pbkdf2Iterations && !Number.isInteger(archive.security.iterations))
+  if (!Number.isSafeInteger(archive.security.iterations) || archive.security.iterations < 1 || archive.security.iterations > 1000000)
     throw new Error("Backup key-derivation settings are invalid.");
   const sec = archive.security;
   const recovery = credentialType === "recovery";
   if (!["password", "recovery"].includes(credentialType)) throw new Error("Unsupported credential type.");
   const salt = decodeBytes(recovery ? sec.recoverySalt : sec.passwordSalt);
-  const input = recovery ? btoa(String.fromCharCode(...decodeBytes(credential.trim()))) : credential;
+  const input = recovery ? encodeBytes(decodeBytes(credential.trim())) : credential;
   const kek = await derivePasswordKey(input, salt, sec.iterations);
   const raw = await unwrapRawKey(kek, recovery ? sec.recoveryWrappedDek : sec.passwordWrappedDek);
   const dek = await importAesKey(raw, false);
