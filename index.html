@@ -1,1 +1,113 @@
-e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14243a">
+  <meta name="description" content="FABTEX offline retail ERP foundation">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/fabtex-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/app.css">
+  <title>FABTEX</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">F</span><div><strong>FABTEX</strong><small>Retail ERP</small></div></div>
+    <div class="topbar-right"><span id="connection-status" class="status">Checking connection…</span></div>
+  </header>
+  <main class="main">
+    <section class="welcome">
+      <p class="eyebrow">OFFLINE TECHNICAL FOUNDATION</p>
+      <h1>Local data vault</h1>
+      <p class="muted">This foundation runs locally on this device. Firebase and multi-device sync are not connected.</p>
+    </section>
+    <section id="app-status" class="panel" aria-live="polite">
+      <h2>Preparing FABTEX</h2><p>Opening local database…</p>
+    </section>
+    <section id="vault-panel" class="panel hidden">
+      <div class="section-heading"><div><p class="eyebrow">SECURITY</p><h2 id="vault-title">Secure local setup</h2></div><span id="vault-badge" class="pill">Not configured</span></div>
+      <div id="setup-view" class="hidden">
+        <p>Create an Owner Secret Password. A separate one-time Recovery Key will be generated. Store that key offline; it cannot be shown again.</p>
+        <form id="setup-form" class="form">
+          <label for="owner-password">Owner Secret Password</label>
+          <input id="owner-password" type="password" minlength="12" autocomplete="new-password" required>
+          <label for="owner-password-confirm">Confirm password</label>
+          <input id="owner-password-confirm" type="password" minlength="12" autocomplete="new-password" required>
+          <label class="check"><input id="recovery-confirm" type="checkbox" required> I understand that losing both the password and Recovery Key can permanently lose access to encrypted data.</label>
+          <button type="submit">Create secure vault</button>
+        </form>
+      </div>
+      <div id="recovery-view" class="hidden">
+        <h3>Save your one-time Recovery Key</h3>
+        <p class="warning">This key is displayed once. Store it offline in a secure place. Do not save it in this device's notes or screenshots.</p>
+        <code id="recovery-key" class="recovery-key"></code>
+        <button id="copy-recovery" class="secondary" type="button">Copy Recovery Key</button>
+        <form id="recovery-confirm-form" class="form">
+          <label for="recovery-check-input">Enter the Recovery Key to verify you saved it</label>
+          <input id="recovery-check-input" autocomplete="off" required>
+          <button type="submit">Verify and finish setup</button>
+        </form>
+      </div>
+      <div id="unlock-view" class="hidden">
+        <form id="unlock-form" class="form">
+          <label for="unlock-password">Owner Secret Password</label>
+          <input id="unlock-password" type="password" autocomplete="current-password" required>
+          <button type="submit">Unlock local vault</button>
+        </form>
+        <details class="recovery-details">
+          <summary>Use Recovery Key</summary>
+          <form id="recover-form" class="form">
+            <label for="unlock-recovery">One-time Recovery Key</label>
+            <input id="unlock-recovery" autocomplete="off" required>
+            <button type="submit" class="secondary">Recover access</button>
+          </form>
+        </details>
+      </div>
+      <div id="unlocked-view" class="hidden">
+        <p class="success-text">Local vault unlocked. The technical foundation is ready.</p>
+        <div class="stats">
+          <div><strong id="record-count">0</strong><span>Encrypted records</span></div>
+          <div><strong id="audit-count">0</strong><span>Audit events</span></div>
+          <div><strong id="schema-version">—</strong><span>Schema version</span></div>
+        </div>
+        <div class="actions">
+          <button id="backup-button" type="button">Create encrypted backup</button>
+          <button id="lock-button" class="secondary" type="button">Lock vault</button>
+        </div>
+        <p id="vault-message" class="muted small"></p>
+        <section class="backup-test">
+          <p class="eyebrow">LOCAL BACKUP TEST</p>
+          <h3>Verify backup integrity</h3>
+          <p class="muted small">Choose a previously exported .fabtex file. Validation decrypts and checks its structure on this device only. It does not restore or replace your current database.</p>
+          <form id="backup-validate-form" class="form">
+            <label for="backup-file">Encrypted backup file</label>
+            <input id="backup-file" type="file" accept=".fabtex,application/vnd.fabtex.backup+json" required>
+            <label for="backup-credential-type">Credential type</label>
+            <select id="backup-credential-type">
+              <option value="password">Owner Secret Password</option>
+              <option value="recovery">Recovery Key</option>
+            </select>
+            <label for="backup-credential">Backup credential</label>
+            <input id="backup-credential" type="password" autocomplete="off" required>
+            <button id="backup-validate-button" type="submit" class="secondary">Validate backup</button>
+          </form>
+          <p id="backup-validation-result" class="small" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">DEVICE</p><h2>Local environment</h2></div><span class="pill green">Offline-first</span></div>
+      <dl class="details">
+        <div><dt>Primary device</dt><dd>Xiaomi Pad 6</dd></div>
+        <div><dt>Storage</dt><dd>IndexedDB (this app context)</dd></div>
+        <div><dt>App mode</dt><dd id="app-mode">Detecting…</dd></div>
+        <div><dt>Cloud connection</dt><dd>Not configured</dd></div>
+        <div><dt>Business modules</dt><dd>Not included in STEP 6</dd></div>
+      </dl>
+      <p class="muted small">Browser Mode and Installed PWA Mode are both supported as app entry points. Browser/platform storage separation must be verified on the target device; do not assume their local databases are shared.</p>
+    </section>
+    <footer>FABTEX · STEP 6 Offline Foundation · V0.2 · Backup Test UI V0.1</footer>
+  </main>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
