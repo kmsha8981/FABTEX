@@ -14,56 +14,47 @@
 - Automated Node tests and static project checker
 
 ## Automated checks executed in this environment
-- `node --check` on all 23 JavaScript files: passed
-- `manifest.webmanifest` JSON parse: passed
-- Service Worker precache asset existence: passed (25 assets)
-- `npm test`: 5 tests passed, 0 failed
-  - Text and numeric validation
-  - Record envelope validation
-  - AES-GCM JSON encrypt/decrypt
-  - 2 MiB+ AES-GCM payload round trip (chunked Base64)
+- Original V0.2 checks: 23 JavaScript syntax checks, manifest JSON parse, Service Worker precache asset check (25 assets), and `npm test` (5 passed).
+- The checks above do not simulate a real browser, IndexedDB transaction scheduling, Android PWA installation, or Xiaomi Pad 6 performance.
 
-These checks do not simulate a real browser, IndexedDB transaction scheduling, Android PWA installation, or Xiaomi Pad 6 performance.
+## Backup Integrity Test UI – V0.1 (approval-gated test branch)
+- Added a local-only .fabtex file picker and credential-type selector (Owner Secret Password or Recovery Key).
+- Validation uses the existing AES-GCM/PBKDF2 decryption path and validates the expected archive/payload/store structure.
+- The UI reports pass/fail and aggregate store-entry count only; it does not display decrypted records, credential values, or key material.
+- The validation service returns metadata and store counts only; it no longer returns decrypted store contents or the data-encryption key to the caller.
+- The credential field is cleared after each attempt and when the vault is locked.
+- This is validation/decryption only. It does NOT restore, merge, or overwrite IndexedDB.
+- Changes are isolated on branch `test/backup-integrity-ui-v0.1`; main is not changed.
 
 ## Important limitations – not production-ready
 1. This is a technical foundation prototype, not a complete ERP.
 2. Purchase, Product, Barcode, Stock, Sales, Supplier, Customer, and Reports modules are not included.
 3. No Staff account/login or full role/permission UI is included.
-4. Backup restore currently validates/decrypts the archive only. It does NOT replace the active database. Safe staging restore and rollback remain to be implemented and tested.
+4. Backup validation/decryption does NOT replace the active database. Safe staging restore and rollback remain to be implemented and tested.
 5. Recovery Key unlock works, but the user-facing password-reset/re-wrap workflow after recovery remains incomplete.
 6. The PBKDF2 iteration count is a starting value. Benchmark on Xiaomi Pad 6 before production use.
 7. IndexedDB data and local encryption cannot protect against a person controlling an already-unlocked device/browser profile.
-8. Browser Mode and Installed PWA Mode are both detected. Their storage must be tested on target browsers; do not assume data is shared across app contexts or origins.
+8. Browser Mode and Installed PWA Mode storage must be tested on target browsers; do not assume their local databases are shared.
 9. The PWA must be served from HTTPS or localhost; opening index.html directly with file:// does not provide Service Worker support.
-10. No Firebase, Google Drive, GitHub integration, or cloud sync is connected.
-11. `allocateDisplayId()` and the IndexedDB repository transaction behavior have static review only; real-browser concurrency testing is still required.
-
-## Local run
-Use a static file server, for example:
-`python -m http.server 8000`
-Then open:
-`http://localhost:8000`
-
-For PWA installation and offline testing, serve from a trusted HTTPS origin. Do not deploy to the FABTEX GitHub repository without the separately required approval.
+10. No Firebase, Google Drive, or cloud sync is connected.
+11. Real-browser concurrency, audit, storage-failure, and restore tests remain pending.
 
 ## Xiaomi Pad 6 test checklist
-- [ ] First load and IndexedDB initialization
-- [ ] Create Owner vault with synthetic test password
-- [ ] Save Recovery Key outside the app; verify key
-- [ ] Lock and unlock with password
-- [ ] Lock and recover with Recovery Key
-- [ ] Verify failed-attempt delay
+- [x] First load and IndexedDB initialization (user-confirmed)
+- [x] Create Owner vault with synthetic test password (user-confirmed)
+- [x] Save and verify Recovery Key (user-confirmed)
+- [x] Lock and unlock with password (user-confirmed)
+- [x] Lock and recover with Recovery Key (user-confirmed)
+- [x] Export encrypted backup (user-confirmed)
+- [x] Confirm downloaded .fabtex file exists (user-confirmed)
+- [ ] Validate/decrypt backup using the new test UI
+- [ ] Verify damaged-file and incorrect-credential failure handling
 - [ ] Create/read/update encrypted synthetic record
-- [ ] Attempt two concurrent updates and verify conflict rejection
 - [ ] Confirm business payload is not readable in IndexedDB
-- [ ] Write audit event and inspect encrypted details
-- [ ] Export encrypted backup
-- [ ] Verify backup contains no plaintext business payload
-- [ ] Validate/decrypt backup with test credential
 - [ ] Verify browser restart persistence
-- [ ] Verify offline app-shell launch after first successful load
+- [ ] Verify offline app-shell launch after first successful load (user-confirmed; this does not prove offline data writes)
 - [ ] Compare Browser Mode and Installed PWA Mode storage behavior
 - [ ] Verify storage failure handling
 - [ ] Benchmark vault setup/unlock on Xiaomi Pad 6
 
-No real-device test results are claimed. Use synthetic test data only until restore, recovery password reset, security review and target-device tests are complete.
+No real-device test results are claimed beyond the user-confirmed items above. Use synthetic test data only until restore, recovery password reset, security review and target-device tests are complete.
