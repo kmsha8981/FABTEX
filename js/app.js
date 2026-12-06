@@ -1,8 +1,8 @@
 import { openDatabase } from "./db/database.js";
-import { STORE, VAULT_META_KEY } from "./core/constants.js";
+import { STORE } from "./core/constants.js";
 import { runTransaction, requestResult } from "./db/transactions.js";
 import { createVault, getSecurityMetadata, getActiveDataKey, unlockWithPassword, unlockWithRecoveryKey, lockVault } from "./services/key-management-service.js";
-import { createEncryptedBackup } from "./services/backup-service.js";
+import { createEncryptedBackup, restoreEncryptedBackup } from "./services/backup-service.js";
 import { EncryptedRepository } from "./repositories/base-repository.js";
 import { writeAuditEvent } from "./services/audit-service.js";
 import { CONFIG } from "./config.js";
@@ -124,9 +124,39 @@ $("backup-button").addEventListener("click", async () => {
     $("vault-message").textContent = `Encrypted backup exported: ${filename}`;
   } catch (error) { $("vault-message").textContent = `Backup failed: ${error.message}`; }
 });
+$("backup-validate-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const file = $("backup-file").files?.[0];
+  const credential = $("backup-credential").value;
+  const credentialType = $("backup-credential-type").value;
+  const result = $("backup-validation-result");
+  result.textContent = "";
+  if (!file) { result.textContent = "Choose a .fabtex backup file first."; return; }
+  if (!file.name.toLowerCase().endsWith(".fabtex")) { result.textContent = "Select a file with the .fabtex extension."; return; }
+  if (!credential) { result.textContent = "Enter the selected backup credential."; return; }
+  const submit = $("backup-validate-button");
+  submit.disabled = true;
+  submit.textContent = "Validating…";
+  try {
+    const validation = await restoreEncryptedBackup(file, credential, credentialType);
+    const totalRecords = Object.values(validation.storeCounts).reduce((sum, count) => sum + count, 0);
+    result.textContent = `Backup integrity verified. Created: ${validation.createdAt || "Unknown"}. Schema: ${validation.schemaVersion || "Unknown"}. Store entries checked: ${totalRecords}. Current database was not changed.`;
+    result.className = "small success-text";
+  } catch {
+    result.textContent = "Backup validation failed. The file may be damaged, unsupported, or the credential may be incorrect.";
+    result.className = "small warning";
+  } finally {
+    $("backup-credential").value = "";
+    submit.disabled = false;
+    submit.textContent = "Validate backup";
+  }
+});
 $("lock-button").addEventListener("click", async () => {
   try { await writeAuditEvent({ action: "VAULT_LOCKED" }); } catch {}
   lockVault();
+  $("backup-credential").value = "";
+  $("backup-file").value = "";
+  $("backup-validation-result").textContent = "";
   showView("unlock-view");
   $("vault-title").textContent = "Unlock secure local vault";
   $("vault-badge").textContent = "Locked";
