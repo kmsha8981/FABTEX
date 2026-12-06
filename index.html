@@ -93,6 +93,26 @@
           </form>
           <p id="backup-validation-result" class="small" role="status" aria-live="polite"></p>
         </section>
+        <section class="backup-test">
+          <p class="eyebrow">ISOLATED RESTORE TEST</p>
+          <h3>Restore to temporary test database</h3>
+          <p class="muted small">Restores only into a separate IndexedDB database named fabtex_restore_test_v1. The active FABTEX database is not changed. Use synthetic test backups only.</p>
+          <form id="temporary-restore-form" class="form">
+            <label for="temporary-restore-file">Encrypted backup file</label>
+            <input id="temporary-restore-file" type="file" accept=".fabtex" required>
+            <label for="temporary-restore-type">Credential type</label>
+            <select id="temporary-restore-type"><option value="password">Owner Secret Password</option><option value="recovery">Recovery Key</option></select>
+            <label for="temporary-restore-credential">Backup credential</label>
+            <input id="temporary-restore-credential" type="password" autocomplete="off" required>
+            <button id="temporary-restore-button" type="submit" class="secondary">Restore to temporary database</button>
+          </form>
+          <p id="temporary-restore-result" class="small" role="status" aria-live="polite"></p>
+          <div class="actions">
+            <button id="check-temporary-restore" type="button" class="secondary">Check saved test data</button>
+            <button id="delete-temporary-restore" type="button" class="secondary">Delete temporary test data</button>
+          </div>
+          <p id="temporary-restore-status" class="small muted" role="status" aria-live="polite">No temporary restore check has been run.</p>
+        </section>
       </div>
     </section>
     <section class="panel">
@@ -106,7 +126,7 @@
       </dl>
       <p class="muted small">Browser Mode and Installed PWA Mode are both supported as app entry points. Browser/platform storage separation must be verified on the target device; do not assume their local databases are shared.</p>
     </section>
-    <footer>FABTEX · STEP 6 Offline Foundation · V0.2 · Backup Test UI V0.1</footer>
+    <footer>FABTEX · STEP 6 Offline Foundation · V0.2 · STEP 7 Restore Test UI V0.1</footer>
   </main>
   <script type="module" src="./js/app.js"></script>
 </body>

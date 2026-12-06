@@ -1,4 +1,4 @@
-const CACHE_NAME = "fabtex-shell-v0.2.1";
+const CACHE_NAME = "fabtex-shell-v0.2.2";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/fabtex-icon.svg", "./css/app.css",
   "./js/app.js", "./js/config.js", "./js/core/constants.js", "./js/core/errors.js",
   "./js/core/result.js", "./js/db/database.js", "./js/db/schema.js",
@@ -6,7 +6,7 @@ const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/fabt
   "./js/repositories/base-repository.js", "./js/repositories/metadata-repository.js",
   "./js/services/id-service.js", "./js/services/validation-service.js",
   "./js/services/audit-service.js", "./js/services/crypto-service.js",
-  "./js/services/key-management-service.js", "./js/services/backup-service.js",
+  "./js/services/key-management-service.js", "./js/services/backup-service.js", "./js/services/temporary-restore-service.js",
   "./js/services/diagnostics-service.js", "./js/utils/date-time.js", "./js/utils/file-utils.js"];
 
 self.addEventListener("install", event => {

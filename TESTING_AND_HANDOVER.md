@@ -26,6 +26,16 @@
 - This is validation/decryption only. It does NOT restore, merge, or overwrite IndexedDB.
 - Changes are isolated on branch `test/backup-integrity-ui-v0.1`; main is not changed.
 
+## Temporary Restore Test UI – V0.1 (approval-gated test branch)
+- Adds a separate IndexedDB database named `fabtex_restore_test_v1`, distinct from the active `fabtex_local` database.
+- Decrypts and validates the selected backup, then writes all expected stores only into the isolated test database.
+- Compares restored aggregate entry counts with the decrypted backup.
+- Provides a database inspection action to check whether test entries persist after app reload.
+- Provides an explicit cleanup action that deletes only the temporary test database.
+- Supports the current schema version only; no schema migration is attempted.
+- This is a test utility, not a production restore, merge, rollback, or recovery workflow. Use synthetic test data only.
+- The active FABTEX database is not opened for writing by the temporary restore service.
+
 ## Important limitations – not production-ready
 1. This is a technical foundation prototype, not a complete ERP.
 2. Purchase, Product, Barcode, Stock, Sales, Supplier, Customer, and Reports modules are not included.

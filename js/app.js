@@ -3,6 +3,7 @@ import { STORE } from "./core/constants.js";
 import { runTransaction, requestResult } from "./db/transactions.js";
 import { createVault, getSecurityMetadata, getActiveDataKey, unlockWithPassword, unlockWithRecoveryKey, lockVault } from "./services/key-management-service.js";
 import { createEncryptedBackup, restoreEncryptedBackup } from "./services/backup-service.js";
+import { restoreToTemporaryDatabase, inspectTemporaryDatabase, deleteTemporaryDatabase } from "./services/temporary-restore-service.js";
 import { EncryptedRepository } from "./repositories/base-repository.js";
 import { writeAuditEvent } from "./services/audit-service.js";
 import { CONFIG } from "./config.js";
@@ -52,6 +53,7 @@ async function enterUnlocked() {
   $("vault-badge").textContent = "Unlocked";
   $("vault-badge").className = "pill green";
   await refreshStats();
+  await refreshTemporaryStatus();
   await writeAuditEvent({ action: "VAULT_UNLOCKED", details: { appVersion: CONFIG.appVersion } });
 }
 async function initialize() {
@@ -156,11 +158,37 @@ $("lock-button").addEventListener("click", async () => {
   lockVault();
   $("backup-credential").value = "";
   $("backup-file").value = "";
+  $("temporary-restore-credential").value = "";
+  $("temporary-restore-file").value = "";
   $("backup-validation-result").textContent = "";
   showView("unlock-view");
   $("vault-title").textContent = "Unlock secure local vault";
   $("vault-badge").textContent = "Locked";
   showStatus("Vault locked", "Encrypted records are unavailable until the vault is unlocked again.");
+});
+
+
+async function refreshTemporaryStatus() {
+  const el=$("temporary-restore-status"); if(!el) return;
+  try { const s=await inspectTemporaryDatabase(); el.textContent=!s.supported?"This browser cannot list databases; persistence inspection is unavailable.":!s.exists?"No temporary restore database exists.":`Temporary database found. Store entries: ${s.total}. Active FABTEX database is separate.`; }
+  catch { el.textContent="Could not inspect temporary test data."; }
+}
+$("temporary-restore-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const file=$("temporary-restore-file").files?.[0], credential=$("temporary-restore-credential").value;
+  const type=$("temporary-restore-type").value, button=$("temporary-restore-button"), out=$("temporary-restore-result");
+  out.textContent="";
+  if(!file||!file.name.toLowerCase().endsWith(".fabtex")){out.textContent="Select a valid .fabtex file.";return;}
+  button.disabled=true;button.textContent="Restoring…";
+  try {const r=await restoreToTemporaryDatabase(file,credential,type);out.textContent=`Temporary restore verified. Created: ${r.createdAt||"Unknown"}. Schema: ${r.schemaVersion}. Store entries: ${r.total}. Active database was not changed.`;out.className="small success-text";await refreshTemporaryStatus();}
+  catch(e){out.textContent=e.message||"Temporary restore failed. Active database was not changed.";out.className="small warning";}
+  finally{$("temporary-restore-credential").value="";button.disabled=false;button.textContent="Restore to temporary database";}
+});
+$("check-temporary-restore").addEventListener("click",refreshTemporaryStatus);
+$("delete-temporary-restore").addEventListener("click",async()=>{
+  if(!window.confirm("Delete only the isolated temporary restore-test database? The active FABTEX database will not be changed."))return;
+  try{await deleteTemporaryDatabase();$("temporary-restore-status").textContent="Temporary test database deleted. Active database was not changed.";$("temporary-restore-result").textContent="";}
+  catch(e){$("temporary-restore-status").textContent=e.message||"Could not delete temporary test data.";}
 });
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
