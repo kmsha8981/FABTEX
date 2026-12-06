@@ -7,4 +7,4 @@
 
 No Firebase, GitHub repository, hosting, or production data changes were made.
 
-| STEP 7 V0.2 | 06-12-2026 | Temporary isolated restore-test interface and separate IndexedDB test database; entry-count verification, persistence inspection, and test-database cleanup | In development branch; automated and device tests pending |
+| STEP 7 V0.1 | 06-12-2026 | Temporary isolated restore-test interface and separate IndexedDB test database; entry-count verification, persistence inspection, and test-database cleanup | In development branch; automated and device tests pending |
