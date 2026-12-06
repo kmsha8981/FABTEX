@@ -158,6 +158,8 @@ $("lock-button").addEventListener("click", async () => {
   lockVault();
   $("backup-credential").value = "";
   $("backup-file").value = "";
+  $("temporary-restore-credential").value = "";
+  $("temporary-restore-file").value = "";
   $("backup-validation-result").textContent = "";
   showView("unlock-view");
   $("vault-title").textContent = "Unlock secure local vault";
