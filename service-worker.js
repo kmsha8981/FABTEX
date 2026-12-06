@@ -1,4 +1,4 @@
-const CACHE_NAME = "fabtex-shell-v0.2.0";
+const CACHE_NAME = "fabtex-shell-v0.2.1";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/fabtex-icon.svg", "./css/app.css",
   "./js/app.js", "./js/config.js", "./js/core/constants.js", "./js/core/errors.js",
   "./js/core/result.js", "./js/db/database.js", "./js/db/schema.js",

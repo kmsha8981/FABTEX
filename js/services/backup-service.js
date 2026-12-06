@@ -1,9 +1,9 @@
 import { CONFIG } from "../config.js";
 import { STORE } from "../core/constants.js";
 import { openDatabase } from "../db/database.js";
-import { runTransaction, requestResult } from "../db/transactions.js";
+import { runTransaction } from "../db/transactions.js";
 import { encryptBytes, decryptBytes, encodeBytes, decodeBytes, derivePasswordKey, unwrapRawKey, importAesKey, randomBytes, textToBytes, bytesToText } from "./crypto-service.js";
-import { getSecurityMetadata, getActiveDataKey, unlockWithPassword, unlockWithRecoveryKey } from "./key-management-service.js";
+import { getSecurityMetadata, getActiveDataKey } from "./key-management-service.js";
 import { FabtexError } from "../core/errors.js";
 
 const BACKUP_STORES = Object.values(STORE);
@@ -50,12 +50,18 @@ export async function createEncryptedBackup() {
   return filename;
 }
 export async function inspectEncryptedBackup(file) {
-  const archive = JSON.parse(await file.text());
+  let archive;
+  try { archive = JSON.parse(await file.text()); }
+  catch { throw new FabtexError("INVALID_BACKUP", "The selected file is not a readable FABTEX backup."); }
   if (archive.format !== "FABTEX-VAULT-BACKUP" || archive.version !== 1 || !archive.security || !archive.encryptedPayload)
     throw new FabtexError("INVALID_BACKUP", "This file is not a supported FABTEX backup.");
   return { archive, createdAt: "Encrypted backup", schemaVersion: "Encrypted" };
 }
 export async function restoreEncryptedBackup(file, credential, credentialType = "password") {
+  if (typeof credential !== "string" || !credential.length)
+    throw new FabtexError("INVALID_CREDENTIAL", "Enter the password or Recovery Key.");
+  if (!["password", "recovery"].includes(credentialType))
+    throw new FabtexError("INVALID_CREDENTIAL_TYPE", "Unsupported backup credential type.");
   const { archive } = await inspectEncryptedBackup(file);
   const sec = archive.security;
   let rawDek;
@@ -68,9 +74,17 @@ export async function restoreEncryptedBackup(file, credential, credentialType = 
   }
   const dek = await importAesKey(rawDek, false);
   const plain = bytesToText(await decryptBytes(dek, archive.encryptedPayload));
-  const payload = JSON.parse(plain);
-  if (payload.format !== "FABTEX-ENCRYPTED-BACKUP" || !payload.stores) throw new FabtexError("INVALID_BACKUP_PAYLOAD", "Backup payload validation failed.");
-  // Full staging/atomic database replacement is intentionally deferred until restore UI and migration tests are implemented.
-  // This function validates and decrypts only; it does not overwrite the current database.
-  return { valid: true, createdAt: payload.createdAt, schemaVersion: payload.schemaVersion, stores: payload.stores, dek };
+  let payload;
+  try { payload = JSON.parse(plain); }
+  catch { throw new FabtexError("INVALID_BACKUP_PAYLOAD", "Backup payload could not be read."); }
+  if (payload.format !== "FABTEX-ENCRYPTED-BACKUP" || !payload.stores || typeof payload.stores !== "object")
+    throw new FabtexError("INVALID_BACKUP_PAYLOAD", "Backup payload validation failed.");
+  const storeCounts = {};
+  for (const name of BACKUP_STORES) {
+    if (!Array.isArray(payload.stores[name]))
+      throw new FabtexError("INVALID_BACKUP_PAYLOAD", "Backup store validation failed.");
+    storeCounts[name] = payload.stores[name].length;
+  }
+  // Validation only: do not expose decrypted records or key material and do not overwrite IndexedDB.
+  return { valid: true, createdAt: payload.createdAt, schemaVersion: payload.schemaVersion, storeCounts };
 }
