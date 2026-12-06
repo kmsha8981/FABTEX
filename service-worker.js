@@ -6,7 +6,7 @@ const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/fabt
   "./js/repositories/base-repository.js", "./js/repositories/metadata-repository.js",
   "./js/services/id-service.js", "./js/services/validation-service.js",
   "./js/services/audit-service.js", "./js/services/crypto-service.js",
-  "./js/services/key-management-service.js", "./js/services/backup-service.js",
+  "./js/services/key-management-service.js", "./js/services/backup-service.js", "./js/services/temporary-restore-service.js",
   "./js/services/diagnostics-service.js", "./js/utils/date-time.js", "./js/utils/file-utils.js"];
 
 self.addEventListener("install", event => {
